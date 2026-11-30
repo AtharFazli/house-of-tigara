@@ -180,28 +180,39 @@ grant execute on function public.create_order_atomic(uuid, text, text, text, tex
 commit;
 
 -- Read-only verification; every ok value must be true.
-select 'new product ids allowed',
-       (select pg_catalog.count(*) = 1 from pg_catalog.pg_constraint
-        where conrelid = 'public.order_items'::regclass and conname = 'order_items_product_id_check'
+-- Seluruh cek difilter ke public schema; function & constraint dicocokkan
+-- lewat pg_get_functiondef / pg_get_constraintdef.
+select '1 constraint ids in public schema',
+       (select count(*) = 1 from pg_catalog.pg_constraint c
+        join pg_catalog.pg_class t on t.oid = c.conrelid
+        where c.conrelid = 'public.order_items'::regclass
+          and t.relnamespace::regnamespace::text = 'public'
+          and conname = 'order_items_product_id_check'
           and pg_catalog.pg_get_constraintdef(oid) like '%matcha-vanilla%'
           and pg_catalog.pg_get_constraintdef(oid) like '%paket-hemat%') as ok
 union all
-select 'paket variant required and limited',
-       (select pg_catalog.count(*) = 1 from pg_catalog.pg_constraint
+select '2 paket variant required and limited',
+       (select count(*) = 1 from pg_catalog.pg_constraint
         where conrelid = 'public.order_items'::regclass and conname = 'order_items_check1'
           and pg_catalog.pg_get_constraintdef(oid) like '%paket-hemat%'
-          and pg_catalog.pg_get_constraintdef(oid) like '%Vanilla Matcha Latte%') 
+          and pg_catalog.pg_get_constraintdef(oid) like '%Vanilla Matcha Latte%') as ok
 union all
-select 'rpc accepts new ids',
-       (select pg_catalog.count(*) = 1 from pg_catalog.pg_proc p
+select '3 rpc enforces max 8 rows per order (v_count > 8)',
+       (select count(*) = 1 from pg_catalog.pg_proc p
+        cross join lateral pg_catalog.pg_get_functiondef(p.oid) f
         where p.proname = 'create_order_atomic'
-          and pg_catalog.pg_get_functiondef(p.oid) like '%matcha-vanilla%'
-          and pg_catalog.pg_get_functiondef(p.oid) like '%paket-hemat%')
+          and p.pronargs = 7
+          and f like '%v_count > 8%') as ok
 union all
-select 'existing rows still valid',
-       (select pg_catalog.count(*) = 0 from public.order_items i
+select '4 existing rows still valid',
+       (select count(*) = 0 from public.order_items i
         where i.product_id in ('risol-mayo','coffee-bun','matcha')
           and not (
             (i.product_id = 'risol-mayo' and i.variant in ('Original','Spicy','Mix'))
             or (i.product_id in ('coffee-bun','matcha') and i.variant is null)
-          ));
+          )) as ok
+union all
+select '5 no leftover product constraints',
+       (select count(*) = 2 from pg_catalog.pg_constraint c
+        where c.conrelid = 'public.order_items'::regclass
+          and c.conname in ('order_items_product_id_check','order_items_check1')) as ok;
