@@ -7,8 +7,12 @@ dist/
 public/produk/
 lighthouse*.json
 .vercel/
+supabase/_backup/
 
-# Agent workspace, including plans; keep task notes outside repo by default.
+# Agent workspace; local notes/screenshots/plans are gitignored, but plans/*.md stays tracked.
+web/.hermes/
+
+# Repo root .gitignore covers the remaining local copies.
 .hermes/
 .impeccable/
 

@@ -44,7 +44,7 @@ const refreshEl = document.querySelector('[data-refresh]');
 const logoutEl = document.querySelector('[data-logout]');
 
 const guard = createActionGuard();
-const PRODUCT_ORDER = new Map(PRODUCTS.map((product, index) => [product.name, index]));
+const PRODUCT_ORDER = new Map([...PRODUCTS.map((product, index) => [product.name, index]), ['Iced Matcha Latte', PRODUCTS.findIndex((product) => product.id === 'matcha')]]);
 const RECAP_STATUSES = [
   ['sudah dibayar', 'Dibayar'],
   ['siap diambil', 'Siap diambil'],

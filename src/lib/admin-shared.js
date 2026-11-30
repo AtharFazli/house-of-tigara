@@ -1,5 +1,6 @@
 // Pure helpers shared by the admin dashboard (browser) and the server.
 // No node: imports here, so this module is safe to bundle for the client.
+import { boothLine } from '../data/event.js';
 
 export const ORDER_STATUSES = ['menunggu pembayaran', 'sudah dibayar', 'siap diambil', 'selesai', 'batal'];
 
@@ -31,11 +32,11 @@ export function maskContact(contact) {
   return `${value.slice(0, 4)}*****${value.slice(-3)}`;
 }
 
-// The buyer fills in the "[isi]" parts in WhatsApp. The dashboard never reads
-// pickup_date or pickup_note.
+// The buyer fills in the remaining "[isi]" parts in WhatsApp. The dashboard never
+// reads pickup_date or pickup_note; the booth detail comes from data/event.js.
 export function buildAdminChatMessage({ nama, orderId }) {
   const name = String(nama ?? '').replace(/[*_~`]/g, '').trim() || 'pelanggan';
-  return `Halo ${name}, pesanan ${orderId} sudah kami terima. Jadwal pickup: [isi]. Catatan: [isi].`;
+  return `Halo ${name}, pesanan ${orderId} sudah kami terima. Ambil di ${boothLine}. Jadwal pickup: [isi]. Catatan: [isi].`;
 }
 
 export function buildWaLink(contact, message) {

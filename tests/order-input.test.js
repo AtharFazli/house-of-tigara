@@ -51,10 +51,11 @@ test('formats WhatsApp order message with numbered items and rupiah totals', () 
     '*Pesanan*',
     '1. Risol Mayo (Mix) x1 - Rp 15.000',
     '2. Coffee Bun x2 - Rp 24.000',
-    '3. Iced Matcha Latte x1 - Rp 16.000',
+    '3. Matcha Latte x1 - Rp 16.000',
     '',
     '*Total: Rp 55.000*',
     'Pembayaran: QRIS (sudah dibayar)',
+    'Pengambilan: Booth 38, Zona C — Kampus Stasiun Bumi, Telkom University Jakarta',
     '',
     'Mohon info jadwal dan catatan pickup. Terima kasih!',
   ]);
@@ -64,3 +65,60 @@ test('formats WhatsApp order message with numbered items and rupiah totals', () 
   assert.ok(message.includes('\n*Pesanan*\n'));
   assert.ok(!message.includes('\n\n\n'));
 });
+
+test('prices the bundle at exactly Rp 25.000 with the chosen matcha variant', () => {
+  const base = { idempotencyKey: 'b3d11a20-9476-4a55-b699-123456789abc', name: 'Ana', contact: '081234567890' };
+  const order = normalizeOrderInput({ ...base, items: [{ productId: 'paket-hemat', variant: 'Vanilla Matcha Latte', quantity: 2 }] });
+  assert.deepEqual(order.items, [{
+    product_id: 'paket-hemat',
+    product_name: 'Paket Hemat Coffee Bun + Matcha',
+    variant: 'Vanilla Matcha Latte',
+    quantity: 2,
+    unit_price: 25000,
+    subtotal: 50000,
+  }]);
+  assert.equal(order.total, 50000);
+  assert.throws(() => normalizeOrderInput({ ...base, items: [{ productId: 'paket-hemat', quantity: 1 }] }), /Isi keranjang tidak valid/);
+  assert.throws(() => normalizeOrderInput({ ...base, items: [{ productId: 'paket-hemat', variant: 'Original', quantity: 1 }] }), /Isi keranjang tidak valid/);
+});
+
+test('keeps both matcha variants at Rp 16.000', () => {
+  const base = { idempotencyKey: 'b3d11a20-9476-4a55-b699-123456789abc', name: 'Ana', contact: '081234567890' };
+  const order = normalizeOrderInput({ ...base, items: [
+    { productId: 'matcha', variant: null, quantity: 1 },
+    { productId: 'matcha-vanilla', variant: null, quantity: 1 },
+  ] });
+  assert.deepEqual(order.items.map((item) => [item.product_name, item.unit_price]), [['Matcha Latte', 16000], ['Vanilla Matcha Latte', 16000]]);
+  assert.equal(order.total, 32000);
+});
+
+test('bundle + vanilla matcha totals exactly Rp 41.000', () => {
+  const base = { idempotencyKey: 'b3d11a20-9476-4a55-b699-123456789abc', name: 'Ana', contact: '081234567890' };
+  const order = normalizeOrderInput({ ...base, items: [
+    { productId: 'paket-hemat', variant: 'Vanilla Matcha Latte', quantity: 1 },
+    { productId: 'matcha-vanilla', variant: null, quantity: 1 },
+  ] });
+  assert.deepEqual(order.items.map((item) => [item.product_name, item.unit_price, item.quantity]), [
+    ['Paket Hemat Coffee Bun + Matcha', 25000, 1],
+    ['Vanilla Matcha Latte', 16000, 1],
+  ]);
+  assert.equal(order.total, 41000);
+});
+
+test('package of eight different items passes validation', () => {
+  const base = { idempotencyKey: 'b3d11a20-9476-4a55-b699-123456789abc', name: 'Ana', contact: '081234567890' };
+  const order = normalizeOrderInput({ ...base, items: [
+    { productId: 'risol-mayo', variant: 'Original', quantity: 1 },
+    { productId: 'risol-mayo', variant: 'Spicy', quantity: 1 },
+    { productId: 'risol-mayo', variant: 'Mix', quantity: 1 },
+    { productId: 'coffee-bun', variant: null, quantity: 1 },
+    { productId: 'matcha', variant: null, quantity: 1 },
+    { productId: 'matcha-vanilla', variant: null, quantity: 1 },
+    { productId: 'paket-hemat', variant: 'Matcha Latte', quantity: 1 },
+    { productId: 'paket-hemat', variant: 'Vanilla Matcha Latte', quantity: 1 },
+  ] });
+  assert.equal(order.items.length, 8);
+  assert.equal(order.total, 139000);
+  assert.equal(order.items.reduce((s, item) => s + item.quantity, 0), 8);
+});
+

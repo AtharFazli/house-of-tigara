@@ -1,13 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, formatRupiah, PICKUP_LOCATION } from '../scripts/cart.js';
+import { PRODUCTS, formatRupiah } from '../scripts/cart.js';
+import { PACKAGE_SAVINGS } from '../data/products.js';
+import { EVENT, boothLine } from '../data/event.js';
 
 const IG = 'https://www.instagram.com/houseoftigara/';
-const [risol, coffeeBun, matcha] = PRODUCTS;
+const badgeText = (product) => product.id === 'paket-hemat' ? `Hemat ${formatRupiah(PACKAGE_SAVINGS)}` : product.badge;
 export const prerender = true;
 ---
 
-<Layout title="House of Tigara — Market Day Desember 2026">
+<Layout title={`House of Tigara — ${EVENT.name}, ${EVENT.dateLong}`}>
   <header class="site-header">
     <div class="container header-inner">
       <a class="wordmark" href="#home">HOUSE OF TIGARA</a>
@@ -43,12 +45,12 @@ export const prerender = true;
     <section class="hero" id="home">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <div class="hero-eyebrow">Telkom University Jakarta • Market Day 2026</div>
+          <div class="hero-eyebrow">{EVENT.name} · {EVENT.dateLong}</div>
           <h1 class="font-display text-3xl text-olive leading-tight hero-title">
             Kudapan artisanal hangat untuk menemani obrolan berharga Anda.
           </h1>
           <p class="text-terracotta text-sm hero-subline">
-            Dikelola oleh mahasiswa Telkom University Jakarta, mempersembahkan kurasi kudapan renyah dan seduhan autentik eksklusif untuk Market Day Desember 2026 di Kampus Stasiun Bumi.
+            Dikelola oleh mahasiswa Telkom University Jakarta, mempersembahkan kurasi kudapan renyah dan seduhan autentik untuk {EVENT.name} di {EVENT.campus}, {EVENT.dateLong}, mulai {EVENT.time}.
           </p>
           <a href="https://wa.me/6285723226455?text=Halo%20House%20of%20Tigara,%20saya%20ingin%20pre-order%20menu%20Market%20Day" target="_blank" rel="noopener" class="btn btn-primary">
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M12 2a9.8 9.8 0 0 0-8.4 14.85L2.3 22l5.3-1.4A9.9 9.9 0 1 0 12 2Zm0 17.9a8 8 0 0 1-4.1-1.13l-.3-.18-3.15.83.84-3.07-.2-.32A8 8 0 1 1 12 19.9Zm4.4-6c-.24-.12-1.43-.71-1.65-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.95-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.15 1.51.09.46-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg>
@@ -69,49 +71,26 @@ export const prerender = true;
           <h2 class="font-display">Sajian Kurasi Kami</h2>
         </div>
         <div class="products">
-          <article class="product">
-            <img src="/images/products/risol-4pcs.webp" alt="Risol Mayo" class="product-img" width="400" height="300" loading="lazy" />
-            <div class="product-copy">
-              <span class="product-badge">Signature Savory</span>
-              <h3>Risol Mayo</h3>
-              <p>{risol.description}</p>
-              <fieldset class="flavor-picker">
-                <legend>Pilih rasa</legend>
-                {risol.variants.map((variant, index) => <label><input type="radio" name="risol-flavor" value={variant} checked={index === 0} /> {variant}</label>)}
-              </fieldset>
-              <div class="product-action">
-                <span class="price">{formatRupiah(risol.price)} <small>/ box isi 4</small></span>
-                <button type="button" data-add="risol-mayo">+ Tambah</button>
+          {PRODUCTS.map((product) => (
+            <article class="product">
+              <img src={product.image} alt={product.name} class="product-img" width="400" height="300" loading="lazy" />
+              <div class="product-copy">
+                <span class="product-badge">{badgeText(product)}</span>
+                <h3>{product.name}</h3>
+                <p>{product.description}</p>
+                {product.variants.length > 0 && (
+                  <fieldset class="flavor-picker">
+                    <legend>{product.id === 'risol-mayo' ? 'Pilih rasa' : 'Pilih varian matcha'}</legend>
+                    {product.variants.map((variant, index) => <label><input type="radio" name={`${product.id}-variant`} value={variant} checked={index === 0} /> {variant}</label>)}
+                  </fieldset>
+                )}
+                <div class="product-action">
+                  <span class="price">{formatRupiah(product.price)} <small>/ {product.unit}</small></span>
+                  <button type="button" data-add={product.id}>+ Tambah</button>
+                </div>
               </div>
-            </div>
-          </article>
-
-          <article class="product">
-            <img src="/images/products/coffee-bun.webp" alt="Coffee Bun" class="product-img" width="400" height="300" loading="lazy" />
-            <div class="product-copy">
-              <span class="product-badge">Freshly Baked</span>
-              <h3>{coffeeBun.name}</h3>
-              <p>{coffeeBun.description}</p>
-              <div class="product-action">
-                <span class="price">{formatRupiah(coffeeBun.price)} <small>/ {coffeeBun.unit}</small></span>
-                <button type="button" data-add="coffee-bun">+ Tambah</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="product">
-            <img src="/images/products/matcha.webp" alt="Iced Matcha Latte" class="product-img" width="400" height="300" loading="lazy" />
-            <div class="product-copy">
-              <span class="product-badge">Pure Matcha</span>
-              <h3>{matcha.name}</h3>
-              <p>{matcha.description}</p>
-              <p class="pickup-note">{matcha.pickup_note}</p>
-              <div class="product-action">
-                <span class="price">{formatRupiah(matcha.price)} <small>/ {matcha.unit}</small></span>
-                <button type="button" data-add="matcha">+ Tambah</button>
-              </div>
-            </div>
-          </article>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -130,7 +109,7 @@ export const prerender = true;
             </div>
             <div class="card-body">
               <span class="card-title">Lokasi Utama</span>
-              <span class="card-text">Telkom University Jakarta • Kampus Stasiun Bumi • Area Plaza Utama dan Koridor Kreatif Mahasiswa</span>
+              <span class="card-text">{boothLine}</span>
             </div>
           </div>
           <div class="card">
@@ -139,7 +118,7 @@ export const prerender = true;
             </div>
             <div class="card-body">
               <span class="card-title">Periode Acara</span>
-              <span class="card-text">Desember 2026 • Rangkaian festival kewirausahaan mahasiswa</span>
+              <span class="card-text">{EVENT.dateLong} • {EVENT.time}</span>
             </div>
           </div>
           <div class="card">
@@ -148,7 +127,7 @@ export const prerender = true;
             </div>
             <div class="card-body">
               <span class="card-title">Detail Stan dan Jam</span>
-              <span class="card-text">Tanggal, jam, dan nomor booth: <strong class="text-olive">Menunggu konfirmasi panitia</strong>. Pembeli yang melakukan pre-order akan diinfokan via chat saat nomor booth terbit.</span>
+              <span class="card-text">{EVENT.name} · <strong class="text-olive">Booth {EVENT.booth}, {EVENT.zone}</strong>. Pre-order dikonfirmasi via WhatsApp setelah pembayaran QRIS.</span>
             </div>
           </div>
         </div>
@@ -167,7 +146,7 @@ export const prerender = true;
             <div class="step-num">1</div>
             <div class="step-body">
               <h3 class="step-title">Pilih Sajian Favorit</h3>
-              <p class="step-desc">Tentukan jumlah Risol Mayo, Coffee Bun, atau Iced Matcha Latte pilihan yang ingin Anda nikmati.</p>
+              <p class="step-desc">Tentukan jumlah Risol Mayo, Coffee Bun, Matcha Latte, Vanilla Matcha Latte, atau Paket Hemat yang ingin Anda nikmati.</p>
             </div>
           </div>
           <div class="step">
@@ -180,8 +159,8 @@ export const prerender = true;
           <div class="step">
             <div class="step-num">3</div>
             <div class="step-body">
-              <h3 class="step-title">Ambil Pesanan di Kampus Stasiun Bumi</h3>
-              <p class="step-desc">Tunjukkan bukti konfirmasi pesanan saat di Kampus Stasiun Bumi untuk pengambilan cepat.</p>
+              <h3 class="step-title">Ambil Pesanan di Booth {EVENT.booth} · {EVENT.zone}</h3>
+              <p class="step-desc">Tunjukkan bukti konfirmasi pesanan di {EVENT.campus} untuk pengambilan cepat.</p>
             </div>
           </div>
         </div>
@@ -255,7 +234,7 @@ export const prerender = true;
           <p class="footer-tagline">made for your little cravings.</p>
         </div>
         <div class="footer-loc">
-          <span class="footer-loc-text">Telkom University Jakarta • Kampus Stasiun Bumi</span>
+          <span class="footer-loc-text">{boothLine}</span>
         </div>
         <div class="footer-meta">
           <a class="footer-instagram" href={IG} target="_blank" rel="noopener">Instagram · @houseoftigara</a>
@@ -276,7 +255,8 @@ export const prerender = true;
   </div>
 
   <script>
-    import { PRODUCTS, PICKUP_LOCATION, addItem, cartCount, cartTotal, formatRupiah, loadCart, sanitizeCart, saveCart, submitOrder, updateQuantity, validateCheckout } from '../scripts/cart.js';
+    import { PRODUCTS, addItem, cartCount, cartTotal, formatRupiah, loadCart, sanitizeCart, saveCart, submitOrder, updateQuantity, validateCheckout } from '../scripts/cart.js';
+    import { boothLine } from '../data/event.js';
     import { escapeHtml } from '../lib/admin-shared.js';
     import { isValidContact, buildOrderMessage } from '../lib/order-input.js';
 
@@ -307,7 +287,7 @@ export const prerender = true;
       cartItemsEl.innerHTML = cart.map((item) => {
         const product = productById.get(item.productId);
         const label = escapeHtml(itemLabel(item));
-        return `<div class="cart-item"><img src="${escapeHtml(product.image)}" alt="${label}" width="96" height="96" loading="lazy" /><div class="cart-item-content"><strong>${label}</strong><span>${formatRupiah(product.price)}</span>${product.pickup_only ? `<span class="pickup-note">${escapeHtml(product.pickup_note)}</span>` : ''}<div class="quantity"><button type="button" data-key="${escapeHtml(item.key)}" data-quantity="${item.quantity - 1}" aria-label="Kurangi ${label}">−</button><span>${item.quantity}</span><button type="button" data-key="${escapeHtml(item.key)}" data-quantity="${item.quantity + 1}" aria-label="Tambah ${label}">+</button><button type="button" data-remove="${escapeHtml(item.key)}" aria-label="Hapus ${label}">Hapus</button></div></div></div>`;
+        return `<div class="cart-item"><img src="${escapeHtml(product.image)}" alt="${label}" width="96" height="96" loading="lazy" /><div class="cart-item-content"><strong>${label}</strong><span>${formatRupiah(product.price)}</span><div class="quantity"><button type="button" data-key="${escapeHtml(item.key)}" data-quantity="${item.quantity - 1}" aria-label="Kurangi ${label}">−</button><span>${item.quantity}</span><button type="button" data-key="${escapeHtml(item.key)}" data-quantity="${item.quantity + 1}" aria-label="Tambah ${label}">+</button><button type="button" data-remove="${escapeHtml(item.key)}" aria-label="Hapus ${label}">Hapus</button></div></div></div>`;
       }).join('');
     }
 
@@ -349,8 +329,8 @@ export const prerender = true;
       }
 
       if (add) {
-        const flavor = add.dataset.add === 'risol-mayo' ? document.querySelector('input[name="risol-flavor"]:checked')?.value : undefined;
-        state.cart = addItem(state.cart, add.dataset.add, flavor);
+        const variant = add.closest('.product')?.querySelector('input[type="radio"]:checked')?.value;
+        state.cart = addItem(state.cart, add.dataset.add, variant);
         saveCart(localStorage, state.cart);
         render();
       }
@@ -418,15 +398,10 @@ export const prerender = true;
       state.submitting = false;
       document.querySelector('[data-order-id]').textContent = `Order #${result.orderId}`;
       const cart = sanitizeCart(state.cart);
-      const pickupNotes = cart
-        .map((item) => productById.get(item.productId))
-        .filter((product) => product?.pickup_only)
-        .map((product) => `<p class="pickup-note">${escapeHtml(product.pickup_note)}</p>`)
-        .join('');
       document.querySelector('[data-confirm-items]').innerHTML = cart.map((item) => {
         const product = productById.get(item.productId);
         return `<p>${escapeHtml(itemLabel(item))} <span>${formatRupiah(product.price)}</span></p>`;
-      }).join('') + `<p style="margin-top:8px;color:var(--terracotta)">Pickup: ${escapeHtml(PICKUP_LOCATION)}</p>${pickupNotes}`;
+      }).join('') + `<p style="margin-top:8px;color:var(--terracotta)">Pickup: ${escapeHtml(boothLine)}</p>`;
       document.querySelector('[data-confirm-total]').textContent = formatRupiah(orderTotal);
       const whatsappText = encodeURIComponent(buildOrderMessage({ orderId: result.orderId, name: payload.name, items: state.cart })).replace(/\*/g, '%2A');
       document.querySelector('[data-payment]').href = `https://wa.me/6285723226455?text=${whatsappText}`;

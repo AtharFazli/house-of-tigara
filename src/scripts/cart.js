@@ -1,7 +1,7 @@
-import { PRODUCTS, PICKUP_LOCATION } from '../data/products.js';
+import { PRODUCTS } from '../data/products.js';
 import { formatRupiah } from '../lib/order-input.js';
 
-export { PRODUCTS, PICKUP_LOCATION, formatRupiah };
+export { PRODUCTS, formatRupiah };
 
 export function addItem(cart, productId, variant) {
   const key = variant ? `${productId}:${variant}` : productId;

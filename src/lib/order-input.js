@@ -1,4 +1,5 @@
 import { PRODUCTS } from '../data/products.js';
+import { boothLine } from '../data/event.js';
 
 const productById = new Map(PRODUCTS.map((product) => [product.id, product]));
 
@@ -35,6 +36,7 @@ export function buildOrderMessage({ orderId, name, items }) {
     '',
     `*Total: ${formatRupiah(total)}*`,
     'Pembayaran: QRIS (sudah dibayar)',
+    `Pengambilan: ${boothLine}`,
     '',
     'Mohon info jadwal dan catatan pickup. Terima kasih!',
   ].join('\n');
@@ -47,7 +49,7 @@ export function normalizeOrderInput(input) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)
     || customerName.length < 1 || customerName.length > 120
     || !/^628[0-9]{7,12}$/.test(contact)
-    || !Array.isArray(input?.items) || input.items.length < 1 || input.items.length > 5) {
+    || !Array.isArray(input?.items) || input.items.length < 1 || input.items.length > 8) {
     throw new Error('Data pesanan tidak valid.');
   }
 
