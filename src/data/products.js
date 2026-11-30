@@ -47,7 +47,7 @@ export const PRODUCTS = [
     price: 25000,
     unit: 'paket',
     variants: ['Matcha Latte', 'Vanilla Matcha Latte'],
-    image: '/images/products/coffee-bun.webp',
+    image: '/paket-hemat.webp',
   },
 ];
 
