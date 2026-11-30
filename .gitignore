@@ -11,7 +11,7 @@ supabase/_backup/
 
 # Agent workspace; local notes/screenshots/plans are gitignored, but plans/*.md stays tracked.
 web/.hermes/
-web/assets/
+assets/
 
 # Repo root .gitignore covers the remaining local copies.
 .hermes/

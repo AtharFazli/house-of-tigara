@@ -9,6 +9,16 @@ const IG = 'https://www.instagram.com/houseoftigara/';
 const statusText = (product) => SOLD_OUT_IDS.includes(product.id) ? 'Sold out' : 'Tersedia';
 const statusClass = (product) => SOLD_OUT_IDS.includes(product.id) ? 'status sold' : 'status';
 const photoClass = (product) => product.id === 'risol-mayo' ? 'risol' : product.id.startsWith('matcha') ? 'matcha' : 'bun';
+
+// Ratio 4:5 per menu card display (set as width/height so the browser reserves the slot before the image loads).
+const cardDims = {
+  'risol-mayo': [768, 960],
+  'coffee-bun': [1254, 1568],
+  'matcha': [1024, 1280],
+  'matcha-vanilla': [1024, 1280],
+  'paket-hemat': [1000, 1250],
+};
+
 export const prerender = true;
 ---
 
@@ -22,7 +32,7 @@ export const prerender = true;
       <img class="hero-photo" src="/images/products/risol-4pcs.webp" alt="" width="768" height="1365" fetchpriority="high" />
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <div class="logo-badge"><img src="/logo-transparent.png" alt="House of Tigara" width="953" height="938" /></div>
+        <div class="logo-badge"><img src="/logo-hero.webp" alt="House of Tigara" width="200" height="197" /></div>
         <p class="event-label">{EVENT.name.toUpperCase()} · {EVENT.dateShort.toUpperCase()}</p>
         <h1>House of Tigara</h1>
         <p class="tagline">Booth mahasiswa · {EVENT.campus}</p>
@@ -59,7 +69,7 @@ export const prerender = true;
         <div class="menu-cards">
           {PRODUCTS.map((product) => (
             <article class="menu-card">
-              <div class={`photo ${photoClass(product)}`}><img src={product.image} alt={product.name} loading="lazy" /></div>
+              <div class={`photo ${photoClass(product)}`}><img src={product.image} alt={product.name} width={cardDims[product.id][0]} height={cardDims[product.id][1]} loading="lazy" /></div>
               <div class="card-copy">
                 <h3>{product.name}</h3>
                 <p>
@@ -79,7 +89,7 @@ export const prerender = true;
     <div class="container">
       <p class="footer-line">Beli langsung di booth, bayar ke kasir.</p>
       <div class="footer-inner">
-        <img src="/logo.png" alt="" width="953" height="934" loading="lazy" />
+        <img src="/logo-footer.webp" alt="" width="40" height="40" loading="lazy" />
         <a class="footer-ig" href={IG} target="_blank" rel="noopener">IG @houseoftigara</a>
       </div>
     </div>
