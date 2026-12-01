@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeCart } from '../src/scripts/cart.js';
+import { sanitizeCart, cartTotal } from '../src/scripts/cart.js';
+import { PACKAGE_SAVINGS } from '../src/data/products.js';
 
 test('sanitizeCart keeps a catalog product with a valid variant', () => {
   assert.deepEqual(
@@ -26,4 +27,11 @@ test('sanitizeCart tolerates malformed entries', () => {
     sanitizeCart([null, {}, { productId: 'matcha' }]),
     [{ productId: 'matcha', variant: null }]
   );
+});
+
+test('cart keeps the bundle variant and totals it at Rp 25.000', () => {
+  assert.equal(cartTotal([{ key: 'paket-hemat:Vanilla Matcha Latte', productId: 'paket-hemat', variant: 'Vanilla Matcha Latte', quantity: 2 }]), 50000);
+  assert.deepEqual(sanitizeCart([{ productId: 'paket-hemat', variant: 'Matcha Latte', quantity: 1 }]), [{ productId: 'paket-hemat', variant: 'Matcha Latte', quantity: 1 }]);
+  assert.deepEqual(sanitizeCart([{ productId: 'paket-hemat', variant: 'Original', quantity: 1 }]), []);
+  assert.equal(PACKAGE_SAVINGS, 3000);
 });

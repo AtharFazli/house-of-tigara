@@ -10,9 +10,10 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  image?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, image = '/images/products/risol-4pcs.webp' } = Astro.props;
 ---
 
 <!doctype html>
@@ -24,12 +25,12 @@ const { title, description } = Astro.props;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="description" content={description} />
-    <link rel="icon" href="/logo.png" />
-    <link rel="preload" as="image" href="/logo.png" />
+    <link rel="icon" href="/logo-footer.webp" />
+    <link rel="preload" as="image" href="/logo-footer.webp" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/products/risol-4pcs.webp" />
+    <meta property="og:image" content={image} />
     <meta name="theme-color" content="#f7ecd9" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>

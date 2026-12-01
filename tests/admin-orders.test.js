@@ -12,6 +12,7 @@ import {
   maskContact,
   summarizeItems,
 } from '../src/lib/admin-shared.js';
+import { boothLine } from '../src/data/event.js';
 import { assertOrderId, getCounts, getRecap, listOrders, setStatus } from '../src/lib/admin-orders.js';
 
 function fakeService({ rows = [], error = null, rpcResult = { data: null, error: null } } = {}) {
@@ -105,7 +106,7 @@ test('admin chat message keeps [isi] placeholders and strips formatting characte
   const message = buildAdminChatMessage({ nama: 'Ana *_~`Test', orderId: 'TIG-0001' });
   assert.equal(
     message,
-    'Halo Ana Test, pesanan TIG-0001 sudah kami terima. Jadwal pickup: [isi]. Catatan: [isi].'
+    `Halo Ana Test, pesanan TIG-0001 sudah kami terima. Ambil di ${boothLine}. Jadwal pickup: [isi]. Catatan: [isi].`
   );
   assert.ok(!message.includes('*'));
   assert.equal(buildAdminChatMessage({ nama: '   ', orderId: 'TIG-2' }).startsWith('Halo pelanggan,'), true);

@@ -1,0 +1,231 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PRODUCTS, PACKAGE_SAVINGS } from '../data/products.js';
+import { formatRupiah } from '../lib/order-input.js';
+import { SOLD_OUT_IDS } from '../data/marketday.js';
+import { EVENT } from '../data/event.js';
+
+const IG = 'https://www.instagram.com/houseoftigara/';
+const statusText = (product) => SOLD_OUT_IDS.includes(product.id) ? 'Sold out' : 'Tersedia';
+const statusClass = (product) => SOLD_OUT_IDS.includes(product.id) ? 'status sold' : 'status';
+const photoClass = (product) => product.id === 'risol-mayo' ? 'risol' : product.id.startsWith('matcha') ? 'matcha' : 'bun';
+
+// Ratio 4:5 per menu card display (set as width/height so the browser reserves the slot before the image loads).
+const cardDims = {
+  'risol-mayo': [768, 960],
+  'coffee-bun': [1254, 1568],
+  'matcha': [1024, 1280],
+  'matcha-vanilla': [1024, 1280],
+  'paket-hemat': [1000, 1250],
+};
+
+export const prerender = true;
+---
+
+<Layout
+  title={`House of Tigara · Booth ${EVENT.booth} ${EVENT.zone} — ${EVENT.name} ${EVENT.dateShort}`}
+  description={`Temui House of Tigara di booth ${EVENT.booth}, ${EVENT.zone}, ${EVENT.name}, ${EVENT.dateLong}, ${EVENT.campus}. Risol Mayo, Coffee Bun, Matcha Latte, Vanilla Matcha Latte, dan Paket Hemat. Beli langsung di booth.`}
+  image="/images/products/risol-4pcs.webp"
+>
+  <main>
+    <section class="hero">
+      <img class="hero-photo" src="/images/products/risol-4pcs.webp" alt="" width="768" height="1365" fetchpriority="high" />
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="logo-badge"><img src="/logo-hero.webp" alt="House of Tigara" width="200" height="197" /></div>
+        <p class="event-label">{EVENT.name.toUpperCase()} · {EVENT.dateShort.toUpperCase()}</p>
+        <h1>House of Tigara</h1>
+        <p class="tagline">Booth mahasiswa · {EVENT.campus}</p>
+        <p class="time">{EVENT.time}</p>
+        <div class="booth">
+          <span class="booth-num">{EVENT.booth}</span>
+          <span class="chip">{EVENT.zone}</span>
+          <span class="booth-note">Booth kami</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lokasi">
+      <div class="container">
+        <p class="eyebrow">Lokasi booth</p>
+        <button class="map-button" type="button" data-lightbox="/marketday/peta-marketday-2026.jpeg" aria-label="Perbesar denah Market Day">
+          <img src="/marketday/peta-marketday-2026.jpeg" alt="Denah lokasi booth Market Day" width="1079" height="1444" loading="lazy" />
+        </button>
+        <p class="hint">Ketuk gambar untuk perbesar</p>
+        <button class="map-button" type="button" id="zona-c" data-lightbox="/marketday/zona-c-booth-38.jpg" aria-label="Perbesar peta Zona C dengan booth 38">
+          <span class="zoom-stage">
+            <img src="/marketday/zona-c-booth-38.jpg" alt="Peta Zona C, booth 38 ditandai Kami di sini" width="1600" height="1195" loading="lazy" />
+            <span class="zoom-ring" aria-hidden="true"></span>
+          </span>
+        </button>
+        <p class="caption">{EVENT.zone} · booth {EVENT.booth} — kami di sini.</p>
+      </div>
+    </section>
+
+    <section class="section menu" id="menu">
+      <div class="container">
+        <p class="eyebrow">Menu</p>
+        <h2>Dibuat kecil-kecilan, di booth {EVENT.booth}.</h2>
+        <div class="menu-cards">
+          {PRODUCTS.map((product) => (
+            <article class="menu-card">
+              <div class={`photo ${photoClass(product)}`}><img src={product.image} alt={product.name} width={cardDims[product.id][0]} height={cardDims[product.id][1]} loading="lazy" /></div>
+              <div class="card-copy">
+                <h3>{product.name}</h3>
+                <p>
+                  {product.description}
+                  {product.id === 'paket-hemat' && ` Hemat ${formatRupiah(PACKAGE_SAVINGS)} dari harga satuan.`}
+                </p>
+                <div class="meta"><span class={statusClass(product)}>{statusText(product)}</span><span class="price">{formatRupiah(product.price)}</span></div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-line">Beli langsung di booth, bayar ke kasir.</p>
+      <div class="footer-inner">
+        <img src="/logo-footer.webp" alt="" width="40" height="40" loading="lazy" />
+        <a class="footer-ig" href={IG} target="_blank" rel="noopener">IG @houseoftigara</a>
+      </div>
+    </div>
+  </footer>
+
+  <a class="sticky-cta is-hidden" href="#zona-c">Cari booth {EVENT.booth} · {EVENT.zone}</a>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label="Gambar diperbesar">
+    <button class="lightbox-close" type="button" data-close aria-label="Tutup gambar">✕</button>
+    <div class="lightbox-scroll"><img data-lightbox-img alt="" /></div>
+    <p class="lightbox-hint">Geser untuk melihat · cubit untuk perbesar</p>
+  </dialog>
+
+  <script>
+    document.documentElement.classList.add('js-anim');
+    const dialog = document.querySelector('[data-lightbox-dialog]');
+    const enlarged = dialog.querySelector('[data-lightbox-img]');
+    document.querySelectorAll('[data-lightbox]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        enlarged.src = trigger.dataset.lightbox;
+        enlarged.alt = trigger.querySelector('img')?.alt || 'Gambar diperbesar';
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+
+    const stickyCta = document.querySelector('.sticky-cta');
+    const visible = { hero: false, zoom: false };
+    const syncCta = () => { stickyCta.classList.toggle('is-hidden', visible.hero || visible.zoom); };
+    new IntersectionObserver(([entry]) => { visible.hero = entry.isIntersecting; syncCta(); }, { threshold: 0.05 }).observe(document.querySelector('.hero'));
+    // 360x650: zoom starts entering before hero fully leaves; hide it only once mostly in view.
+    new IntersectionObserver(([entry]) => { visible.zoom = entry.isIntersecting; syncCta(); }, { threshold: 0.6 }).observe(document.querySelector('#zona-c'));
+
+    const cardObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.menu-card').forEach((card) => cardObserver.observe(card));
+  </script>
+</Layout>
+
+<style>
+  .container { max-width: 1100px; margin-inline: auto; padding-inline: 16px; }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes ring-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; } 50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.3; } }
+  .hero { position: relative; isolation: isolate; height: min(560px, 70svh); min-height: 0; display: flex; align-items: flex-end; overflow: hidden; background: var(--olive); }
+  .hero-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: center 56%; }
+  .hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(31, 42, 26, 0) 0%, rgba(31, 42, 26, 0) 58%, rgba(31, 42, 26, 0.72) 100%); }
+  .hero-inner { display: block; width: 100%; padding-block: 22px 26px; color: #fffaf0; }
+  .logo-badge { width: 78px; height: 78px; padding: 11px; margin-bottom: 14px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; overflow: hidden; }
+  .logo-badge img { width: 100%; height: 100%; object-fit: contain; }
+  .event-label { margin: 0 0 7px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; }
+  .hero h1 { margin: 0 0 5px; font-size: clamp(34px, 9vw, 48px); line-height: 1.06; color: #fffaf0; }
+  .tagline, .time { margin: 0; font-size: 14px; line-height: 1.35; text-shadow: 0 1px 3px rgba(31, 42, 26, 0.6); }
+  .time { font-size: 12px; opacity: 0.95; }
+  .booth { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .booth-num { font-family: var(--font-display); font-size: 76px; font-weight: 600; line-height: 0.9; }
+  .chip { padding: 5px 12px; border-radius: 999px; background: var(--terracotta); color: #fff; font-size: 12px; font-weight: 600; }
+  .booth-note { font-size: 12px; }
+  .hero-inner > * { animation: hero-rise 260ms ease-out both; }
+  .hero-inner > :nth-child(1) { animation-delay: 0ms; }
+  .hero-inner > :nth-child(2) { animation-delay: 80ms; }
+  .hero-inner > :nth-child(3) { animation-delay: 160ms; }
+  .hero-inner > :nth-child(4), .hero-inner > :nth-child(5) { animation-delay: 240ms; }
+  .hero-inner > :nth-child(6) { animation-delay: 320ms; }
+
+  .section { padding-block: 56px; }
+  .eyebrow { margin: 0 0 18px; color: var(--terracotta); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+  .menu h2 { margin: 0 0 24px; font-size: 30px; }
+  .map-button { display: block; width: 100%; padding: 0; border: 1px solid var(--beige); border-radius: 14px; overflow: hidden; background: #fff; cursor: zoom-in; }
+  .map-button img { width: 100%; height: auto; }
+  .zoom-stage { position: relative; display: block; }
+  .zoom-ring { position: absolute; left: 57.4%; top: 55.5%; width: 11.6%; aspect-ratio: 1; border: 2px solid var(--terracotta); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); animation: ring-pulse 2.8s ease-in-out infinite; }
+  .map-button:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+  #zona-c { scroll-margin-top: 20px; }
+  .hint { margin: 8px 0 26px; color: var(--brown); font-size: 12px; }
+  .caption { margin: 8px 0 0; font-size: 13px; }
+
+  .menu-cards { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .menu-card { overflow: hidden; border: 1px solid var(--beige); border-radius: 14px; background: #fffdf9; }
+  .menu-card:active { transform: scale(0.98); }
+  html.js-anim .menu-card { opacity: 0; transform: translateY(16px); transition: opacity 420ms ease-out, transform 420ms ease-out; }
+  html.js-anim .menu-card.in { opacity: 1; transform: none; }
+  html.js-anim .menu-card.in:active { transform: scale(0.98); transition: transform 120ms ease-out, opacity 420ms ease-out; }
+  .photo { width: min(100%, 256px); aspect-ratio: 4 / 5; margin-inline: auto; overflow: hidden; background: var(--cream); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo.risol img { object-position: center 68%; }
+  .photo.matcha img { object-position: center 52%; }
+  .card-copy { padding: 16px 18px 18px; }
+  .card-copy h3 { margin: 0 0 6px; font-size: 22px; }
+  .card-copy p { margin: 0 0 14px; color: var(--brown); font-size: 13px; }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; color: var(--olive); font-size: 12px; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--olive); }
+  .status.sold { color: var(--terracotta); }
+  .status.sold::before { background: var(--terracotta); }
+  .price { font-size: 15px; font-weight: 600; }
+
+  .footer { padding-block: 32px calc(32px + 84px + env(safe-area-inset-bottom)); background: var(--cream-2); }
+  .footer-line { margin: 0 0 18px; font-size: 14px; }
+  .footer-inner { display: flex; align-items: center; gap: 12px; }
+  .footer-inner img { width: 40px; height: 40px; object-fit: contain; }
+  .footer-ig { color: var(--terracotta); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .sticky-cta { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 16px; border-radius: 8px; background: var(--olive); color: var(--cream); box-shadow: 0 8px 24px rgba(39, 54, 33, 0.24); font-size: 14px; font-weight: 600; text-decoration: none; opacity: 1; transform: none; transition: opacity 220ms ease, transform 220ms ease; }
+  .sticky-cta.is-hidden { opacity: 0; transform: translateY(120%); pointer-events: none; }
+  .sticky-cta:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+
+  .lightbox { position: fixed; inset: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--cream); color: var(--olive); }
+  .lightbox::backdrop { background: rgba(39, 54, 33, 0.78); }
+  .lightbox-scroll { width: 100%; height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .lightbox-scroll img { display: block; max-width: none; height: auto; }
+  .lightbox-close { position: fixed; top: 12px; right: 12px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--olive); color: #fff; font-size: 20px; cursor: pointer; }
+  .lightbox-hint { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px; background: var(--cream); text-align: center; font-size: 12px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-inner > *, .zoom-ring, .menu-card, .sticky-cta { animation: none !important; transition: none !important; }
+    .hero-inner > *, .menu-card { opacity: 1 !important; transform: none !important; }
+    .zoom-ring { opacity: 0.85 !important; transform: translate(-50%, -50%) !important; }
+    .sticky-cta { opacity: 1 !important; transform: none !important; }
+    .sticky-cta.is-hidden { opacity: 0 !important; }
+  }
+
+  @media (min-width: 768px) {
+    .container { padding-inline: 32px; }
+    .hero-inner { padding-block: 36px 40px; }
+    .logo-badge { width: 88px; height: 88px; padding: 12px; }
+    .booth-num { font-size: 96px; }
+    .section { padding-block: 80px; }
+    .menu h2 { font-size: 38px; }
+    .menu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .photo { width: 100%; }
+    .sticky-cta { display: none; }
+    .footer { padding-bottom: 32px; }
+  }
+</style>
